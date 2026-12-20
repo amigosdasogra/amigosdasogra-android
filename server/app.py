@@ -81,6 +81,16 @@ def validate_mac(mac: str) -> str:
         raise HTTPException(400, "MAC inválido")
     return value
 
+def validate_public_key(public_key: str):
+    try:
+        key_bytes = base64.b64decode(public_key, validate=True)
+        key = serialization.load_der_public_key(key_bytes)
+        if not isinstance(key, rsa.RSAPublicKey) or key.key_size < 2048:
+            raise ValueError("RSA 2048+ required")
+        return key
+    except Exception:
+        raise HTTPException(400, "Chave pública RSA inválida")
+
 
 def require_admin(authorization: Optional[str] = Header(default=None)):
     if not ADMIN_TOKEN:
@@ -105,7 +115,7 @@ def get_active_device(conn, mac):
 class DeviceCreate(BaseModel):
     mac: str
     label: str = Field(default="", max_length=100)
-    public_key: str
+    public_key: Optional[str] = None
     status: str = "PENDING"
     expires_at: Optional[int] = None
 
@@ -147,13 +157,8 @@ def create_device(body: DeviceCreate):
     status = body.status.upper()
     if status not in STATUSES:
         raise HTTPException(400, "Estado inválido")
-    try:
-        key_bytes = base64.b64decode(body.public_key, validate=True)
-        key = serialization.load_der_public_key(key_bytes)
-        if not isinstance(key, rsa.RSAPublicKey) or key.key_size < 2048:
-            raise ValueError("RSA 2048+ required")
-    except Exception:
-        raise HTTPException(400, "Chave pública RSA inválida")
+    if body.public_key is not None:
+        validate_public_key(body.public_key)
     with db() as conn:
         try:
             conn.execute(
@@ -231,8 +236,18 @@ def issue_challenge(body: ChallengeRequest):
     mac = validate_mac(body.mac)
     with db() as conn:
         device = get_active_device(conn, mac)
-        if not hmac.compare_digest(device["public_key"], body.public_key):
-            raise HTTPException(403, "Identidade deste dispositivo não corresponde")
+        # The administrator registers only the MAC. On its first authorized
+        # login, bind the device's Keystore public key atomically.
+        validate_public_key(body.public_key)
+        if device["public_key"] is None:
+            cur = conn.execute(
+                "UPDATE devices SET public_key=? WHERE mac=? AND public_key IS NULL AND status='ACTIVE'",
+                (body.public_key, mac),
+            )
+            if cur.rowcount != 1:
+                raise HTTPException(409, "Este MAC já foi associado a outro dispositivo")
+        elif not hmac.compare_digest(device["public_key"], body.public_key):
+            raise HTTPException(403, "Este MAC já está associado a outro dispositivo")
         challenge_id = secrets.token_urlsafe(24)
         nonce = secrets.token_bytes(32)
         expires = int(time.time()) + CHALLENGE_TTL
