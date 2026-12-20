@@ -65,8 +65,10 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(0xff090909);
 
         String mac = getOrCreateVirtualMac();
+        boolean deviceKeyReady = false;
         try {
             String publicKey = DeviceIdentity.getOrCreatePublicKeyBase64();
+            deviceKeyReady = DeviceIdentity.selfTest();
             getSharedPreferences("device_identity", MODE_PRIVATE).edit()
                 .putString("device_public_key", publicKey).apply();
         } catch (Exception e) {
@@ -175,7 +177,7 @@ public class MainActivity extends Activity {
         });
 
         TextView status = makeText(
-            "Carrega em LOGIN para verificar a autorização deste MAC no painel.",
+            deviceKeyReady ? "Identidade segura preparada. O LOGIN ficará disponível quando o painel for ligado." : "A identidade segura não passou no teste. Este dispositivo não pode autenticar.",
             13, 0xffa9a9a9, false
         );
         status.setGravity(Gravity.CENTER);
@@ -190,9 +192,12 @@ public class MainActivity extends Activity {
         footerLp.topMargin = dp(22);
         page.addView(footer, footerLp);
 
+        final boolean secureIdentityAvailable = deviceKeyReady;
+        login.setEnabled(secureIdentityAvailable);
+        login.setAlpha(secureIdentityAvailable ? 1.0f : 0.45f);
         login.setOnClickListener(v -> Toast.makeText(
             this,
-            "O painel ainda não está ligado. O MAC foi gerado e guardado neste dispositivo.",
+            "O painel ainda não está ligado. A identidade segura deste dispositivo foi verificada.",
             Toast.LENGTH_LONG
         ).show());
 
