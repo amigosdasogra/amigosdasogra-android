@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
         panel.setBackground(rounded(0xff151515, 0xff303030, 18));
         int maxWidth = getResources().getConfiguration().smallestScreenWidthDp >= 600
             ? dp(520) : dp(440);
-        int available = getResources().getResources().getDisplayMetrics().widthPixels - dp(32);
+        int available = getResources().getDisplayMetrics().widthPixels - dp(32);
         page.addView(panel, new LinearLayout.LayoutParams(Math.min(maxWidth, available), -2));
 
         TextView brand = makeText("AMIGOS DA SOGRA", 13, 0xffff4545, true);
