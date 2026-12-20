@@ -1,6 +1,7 @@
 package pt.amigosdasogra.tv;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -141,6 +142,30 @@ public class MainActivity extends Activity {
         login.setFocusable(true);
         login.setFocusableInTouchMode(true);
         panel.addView(login, new LinearLayout.LayoutParams(-1, dp(56)));
+
+        Button deviceInfo = new Button(this);
+        deviceInfo.setText("IDENTIFICAÇÃO DO DISPOSITIVO");
+        deviceInfo.setTextSize(13);
+        deviceInfo.setTextColor(0xffdddddd);
+        deviceInfo.setAllCaps(false);
+        deviceInfo.setMinHeight(dp(48));
+        deviceInfo.setBackground(rounded(0xff202020, 0xff454545, 12));
+        deviceInfo.setFocusable(true);
+        LinearLayout.LayoutParams infoLp = new LinearLayout.LayoutParams(-1, dp(48));
+        infoLp.topMargin = dp(12);
+        panel.addView(deviceInfo, infoLp);
+        deviceInfo.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                .setTitle("Identificação do dispositivo")
+                .setMessage("MAC virtual permanente\\n\\n" + mac + "\\n\\nEste identificador fica guardado neste dispositivo.")
+                .setPositiveButton("COPIAR MAC", (dialog, which) -> {
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    clipboard.setPrimaryClip(ClipData.newPlainText("MAC virtual", mac));
+                    Toast.makeText(this, "MAC copiado.", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("FECHAR", null)
+                .show();
+        });
 
         TextView status = makeText(
             "Carrega em LOGIN para verificar a autorização deste MAC no painel.",
