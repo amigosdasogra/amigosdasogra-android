@@ -13,6 +13,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -138,6 +139,47 @@ public class MainActivity extends Activity {
             ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             clipboard.setPrimaryClip(ClipData.newPlainText("MAC virtual", mac));
             Toast.makeText(this, "MAC copiado.", Toast.LENGTH_SHORT).show();
+        });
+
+        Button setMac = new Button(this);
+        setMac.setText("USAR MAC REGISTADO NO PAINEL");
+        setMac.setTextSize(13);
+        setMac.setTextColor(0xffdddddd);
+        setMac.setAllCaps(false);
+        setMac.setMinHeight(dp(48));
+        setMac.setBackground(rounded(0xff202020, 0xff454545, 12));
+        setMac.setFocusable(true);
+        LinearLayout.LayoutParams setMacLp = new LinearLayout.LayoutParams(-1, dp(48));
+        setMacLp.bottomMargin = dp(16);
+        panel.addView(setMac, setMacLp);
+        setMac.setOnClickListener(v -> {
+            EditText entry = new EditText(this);
+            entry.setSingleLine(true);
+            entry.setText(getOrCreateVirtualMac());
+            entry.setHint("02:AA:BB:CC:DD:EE");
+            entry.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+            new AlertDialog.Builder(this)
+                .setTitle("MAC autorizado no painel")
+                .setMessage("Introduz o MAC que registaste no painel. O MAC fica guardado neste dispositivo.")
+                .setView(entry)
+                .setNegativeButton("CANCELAR", null)
+                .setPositiveButton("GUARDAR", (dialog, which) -> {
+                    String selected = entry.getText().toString().trim().toUpperCase(Locale.US);
+                    if (!selected.matches("^(?:[0-9A-F]{2}:){5}[0-9A-F]{2}$")
+                        || (Integer.parseInt(selected.substring(0, 2), 16) & 3) != 2) {
+                        Toast.makeText(this, "MAC inválido. Usa um MAC virtual local e unicast.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    getSharedPreferences("device_identity", MODE_PRIVATE).edit()
+                        .putString("virtual_mac", selected)
+                        .remove("access_token")
+                        .remove("token_saved_at")
+                        .apply();
+                    Toast.makeText(this, "MAC guardado. A atualizar a aplicação...", Toast.LENGTH_SHORT).show();
+                    recreate();
+                })
+                .show();
         });
 
         Button login = new Button(this);
