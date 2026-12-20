@@ -2,7 +2,7 @@
 
 Estado: especificação inicial para implementação e testes isolados. Não ligado a qualquer serviço de produção.
 
-## 1. Identidade do dispositivo
+## 1. Identidade MAC da aplicação\n\nO MAC virtual é a identidade principal da aplicação perante o sistema Stalker/Ministra, à semelhança de uma MAG Box. A aplicação deve enviar sempre esse MAC nos pedidos do protocolo Stalker (por exemplo, no cabeçalho/cookie `mac` exigido pelo portal), nunca o MAC físico do Android. O mesmo MAC é o que o administrador regista e autoriza no painel.\n\nO endereço do portal e as credenciais upstream devem ficar no servidor/proxy controlado pelo administrador; a APP comunica com a API Amigos da Sogra, que valida o MAC e encaminha apenas os pedidos autorizados para o portal atribuído. Assim o URL real do portal não precisa de ser distribuído à APP.\n\n## 1.1. Identidade criptográfica complementar
 
 Na primeira execução, a aplicação cria:
 - MAC virtual aleatório, localmente administrado e unicast, persistido em SharedPreferences.
@@ -45,7 +45,7 @@ Todos os endpoints exigem HTTPS. Respostas não devem revelar se um MAC existe a
 ## 5. Painel administrativo
 
 Funções mínimas:
-- Registar MAC e atribuir cliente/portais.
+- Registar MAC virtual (sem exigir chave pública manual) e atribuir cliente/portais.\n- Gerir os endereços e credenciais reais dos portais apenas no servidor, fora da APP.
 - Aprovar, bloquear, expirar e revogar dispositivos.
 - Consultar última ligação, versão da aplicação e histórico de eventos de segurança.
 - Gerar associação/recuperação temporária.
@@ -61,6 +61,6 @@ Apenas administradores autenticados podem alterar autorizações. Registar audit
 - Aplicações externas não podem ser forçadas a respeitar esta autorização, a menos que o acesso passe por um serviço de validação/proxy controlado pelo painel.
 - Definir retenção mínima de logs e política de privacidade antes de disponibilizar a utilizadores.
 
-## 7. Ambiente de testes
+## 7. Compatibilidade Stalker/Ministra\n\nA camada de portal deverá implementar o fluxo MAG/Stalker compatível com o portal configurado: handshake e token, perfil da STB, categorias, canais, EPG e pedidos de stream. O MAC virtual deve acompanhar cada pedido exatamente no formato esperado pelo portal. Não assumir que todos os portais têm as mesmas extensões ou exigências; validar com um portal de teste autorizado antes de fechar a implementação.\n\n## 8. Ambiente de testes
 
 Usar serviço, base de dados, domínio e credenciais exclusivos de teste. Não alterar Caddy, DNS, WordPress, NETV, Nextcloud, WireGuard ou serviços atuais. Só avançar para VPS depois de rever esta especificação e preparar backup e plano de reversão.
