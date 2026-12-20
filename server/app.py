@@ -42,7 +42,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS devices (
             mac TEXT PRIMARY KEY,
             label TEXT NOT NULL DEFAULT '',
-            public_key TEXT NOT NULL,
+            public_key TEXT,
             status TEXT NOT NULL CHECK(status IN ('PENDING','ACTIVE','BLOCKED','EXPIRED')),
             expires_at INTEGER,
             created_at INTEGER NOT NULL
