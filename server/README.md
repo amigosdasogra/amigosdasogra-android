@@ -5,7 +5,7 @@ Este serviço é um protótipo isolado. **Não está publicado, não cria DNS e 
 ## O que já faz
 - Registo administrativo prévio de MACs virtuais.
 - Estados `PENDING`, `ACTIVE`, `BLOCKED` e `EXPIRED`.
-- Registo da chave pública do dispositivo (a chave privada permanece no Android Keystore).
+- O administrador regista apenas o MAC e o estado; não precisa de copiar a chave pública.\n- Na primeira autenticação autorizada, a API associa automaticamente a chave pública do Android Keystore ao MAC. A chave privada nunca sai do dispositivo.
 - Desafio aleatório de utilização única, validade curta e assinatura RSA-SHA256.
 - Sessão opaca com token aleatório, guardando apenas o hash no SQLite.
 - Associação administrativa de dispositivos a referências de portais.
