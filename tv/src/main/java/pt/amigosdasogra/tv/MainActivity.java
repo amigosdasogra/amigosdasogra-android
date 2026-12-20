@@ -195,11 +195,42 @@ public class MainActivity extends Activity {
         final boolean secureIdentityAvailable = deviceKeyReady;
         login.setEnabled(secureIdentityAvailable);
         login.setAlpha(secureIdentityAvailable ? 1.0f : 0.45f);
-        login.setOnClickListener(v -> Toast.makeText(
-            this,
-            "O painel ainda não está ligado. A identidade segura deste dispositivo foi verificada.",
-            Toast.LENGTH_LONG
-        ).show());
+        final String devicePublicKey = getSharedPreferences("device_identity", MODE_PRIVATE)
+            .getString("device_public_key", "");
+        login.setOnClickListener(v -> {
+            login.setEnabled(false);
+            login.setText("A LIGAR...");
+            status.setText("A contactar o painel de autorização...");
+            new Thread(() -> {
+                try {
+                    TvApiClient.LoginResult result = TvApiClient.login(mac, devicePublicKey);
+                    getSharedPreferences("device_identity", MODE_PRIVATE).edit()
+                        .putString("access_token", result.accessToken)
+                        .putLong("token_saved_at", System.currentTimeMillis())
+                        .apply();
+                    runOnUiThread(() -> {
+                        login.setText("LOGIN AUTORIZADO");
+                        status.setText("Dispositivo autenticado. A sessão foi iniciada.");
+                        Toast.makeText(this, "Autorização aceite.", Toast.LENGTH_LONG).show();
+                        login.setEnabled(true);
+                    });
+                } catch (TvApiClient.ApiException e) {
+                    runOnUiThread(() -> {
+                        login.setText("LOGIN");
+                        status.setText(e.getMessage());
+                        Toast.makeText(this, "Painel: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        login.setEnabled(true);
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(() -> {
+                        login.setText("LOGIN");
+                        status.setText("Não foi possível contactar o painel. Verifica a ligação.");
+                        Toast.makeText(this, "Sem ligação ao painel ou serviço indisponível.", Toast.LENGTH_LONG).show();
+                        login.setEnabled(true);
+                    });
+                }
+            }, "tv-device-login").start();
+        });
 
         setContentView(scroll);
     }
