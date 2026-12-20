@@ -2,6 +2,8 @@ package pt.amigosdasogra.tv;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -91,7 +93,7 @@ public class MainActivity extends Activity {
         titleLp.topMargin = dp(12);
         panel.addView(title, titleLp);
 
-        TextView intro = makeText("O teu dispositivo está identificado.", 15, 0xffbdbdbd, false);
+        TextView intro = makeText("O MAC virtual fica guardado neste dispositivo e pode ser consultado sempre que precisares.", 15, 0xffbdbdbd, false);
         LinearLayout.LayoutParams introLp = new LinearLayout.LayoutParams(-1, -2);
         introLp.topMargin = dp(8);
         introLp.bottomMargin = dp(24);
@@ -109,6 +111,24 @@ public class MainActivity extends Activity {
         macLp.topMargin = dp(9);
         macLp.bottomMargin = dp(24);
         panel.addView(macView, macLp);
+
+        Button copyMac = new Button(this);
+        copyMac.setText("COPIAR MAC");
+        copyMac.setTextSize(14);
+        copyMac.setTextColor(0xffffdddd);
+        copyMac.setAllCaps(false);
+        copyMac.setMinHeight(dp(48));
+        copyMac.setBackground(rounded(0xff292020, 0xff754040, 12));
+        copyMac.setFocusable(true);
+        copyMac.setFocusableInTouchMode(true);
+        LinearLayout.LayoutParams copyLp = new LinearLayout.LayoutParams(-1, dp(48));
+        copyLp.bottomMargin = dp(16);
+        panel.addView(copyMac, copyLp);
+        copyMac.setOnClickListener(v -> {
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(ClipData.newPlainText("MAC virtual", mac));
+            Toast.makeText(this, "MAC copiado.", Toast.LENGTH_SHORT).show();
+        });
 
         Button login = new Button(this);
         login.setText("LOGIN");
