@@ -172,6 +172,13 @@ public class MainActivity extends Activity {
                     clipboard.setPrimaryClip(ClipData.newPlainText("MAC virtual", mac));
                     Toast.makeText(this, "MAC copiado.", Toast.LENGTH_SHORT).show();
                 })
+                .setNeutralButton("COPIAR CHAVE PÚBLICA", (dialog, which) -> {
+                    String key = getSharedPreferences("device_identity", MODE_PRIVATE)
+                        .getString("device_public_key", "");
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Chave pública", key));
+                    Toast.makeText(this, "Chave pública copiada para registo no painel.", Toast.LENGTH_LONG).show();
+                })
                 .setNegativeButton("FECHAR", null)
                 .show();
         });
