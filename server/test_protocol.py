@@ -10,8 +10,9 @@ TMP = tempfile.TemporaryDirectory()
 os.environ["TV_API_DB"] = os.path.join(TMP.name, "test.sqlite3")
 os.environ["ADMIN_API_TOKEN"] = "test-only-admin-token"
 
-from app import app
+from app import app, init_db
 
+init_db()
 client = TestClient(app)
 HEADERS = {"Authorization": "Bearer test-only-admin-token"}
 
