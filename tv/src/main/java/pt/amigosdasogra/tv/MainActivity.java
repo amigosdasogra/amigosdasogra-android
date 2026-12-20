@@ -65,6 +65,13 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(0xff090909);
 
         String mac = getOrCreateVirtualMac();
+        try {
+            String publicKey = DeviceIdentity.getOrCreatePublicKeyBase64();
+            getSharedPreferences("device_identity", MODE_PRIVATE).edit()
+                .putString("device_public_key", publicKey).apply();
+        } catch (Exception e) {
+            Toast.makeText(this, "Não foi possível preparar a chave segura deste dispositivo.", Toast.LENGTH_LONG).show();
+        }
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
