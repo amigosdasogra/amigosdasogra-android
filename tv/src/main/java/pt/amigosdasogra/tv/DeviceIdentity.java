@@ -8,6 +8,8 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
 import java.security.spec.RSAKeyGenParameterSpec;
+import java.security.MessageDigest;
+import java.util.Arrays;
 
 /** Device-bound signing identity. The private key never leaves Android Keystore. */
 public final class DeviceIdentity {
